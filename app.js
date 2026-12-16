@@ -13,6 +13,7 @@ function showPage(id){const page=document.getElementById(id);if(!page)return;$$(
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 function showDhikr(k){$('#dhikrList').innerHTML=adhkar[k].map(x=>'<article class="dhikr-card"><p>'+x[0]+'</p><small class="muted">'+x[1]+'</small></article>').join('')}
 $$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');showDhikr(b.dataset.kind)});showDhikr('morning');
+
 const dhikrOptions={
  subhan:{text:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',target:100},
  subhanallah:{text:'سُبْحَانَ اللَّهِ',target:33},
@@ -24,46 +25,53 @@ const dhikrOptions={
 };
 let tasbihState={};
 try{tasbihState=JSON.parse(localStorage.getItem('tasbihState')||'{}')||{}}catch(e){tasbihState={}}
-let activeDhikr=$('#dhikrSelect').value||'subhan';
-function currentDhikrText(){return activeDhikr==='custom'?($('#customDhikrText').value.trim()||'الذكر المخصص'):dhikrOptions[activeDhikr].text}
-function currentTarget(){const n=Number($('#dhikrTarget').value);return Number.isInteger(n)&&n>0?Math.min(n,100000):100}
-function currentCount(){return Number(tasbihState[activeDhikr]?.count||0)}
-function saveTasbih(){try{localStorage.setItem('tasbihState',JSON.stringify(tasbihState))}catch(e){}}
+let activeDhikr='subhan';
+const dhikrSelect=$('#dhikrSelect'),targetInput=$('#dhikrTarget'),customInput=$('#customDhikrText');
+function targetValue(){const n=Number(targetInput.value);return Number.isFinite(n)&&n>=1?Math.min(100000,Math.floor(n)):100}
+function dhikrText(){return activeDhikr==='custom'?(customInput.value.trim()||'اكتب الذكر المخصص'):dhikrOptions[activeDhikr].text}
+function dhikrState(){return tasbihState[activeDhikr]||(tasbihState[activeDhikr]={count:0,target:targetValue()})}
+function saveTasbih(){try{localStorage.setItem('tasbihState',JSON.stringify(tasbihState))}catch(e){console.warn('تعذر حفظ التسبيح',e)}}
 function renderTasbih(){
- const target=currentTarget(),count=currentCount(),done=count>=target,progress=Math.min(100,count/target*100);
- $('#currentDhikr').textContent=currentDhikrText();$('#counter').textContent=count.toLocaleString('ar');
- $('#targetDisplay').textContent=target.toLocaleString('ar');$('#tasbihProgress').style.setProperty('--progress',progress+'%');
- $('#progressCaption').textContent=done?'أكملت العدد المحدد، بارك الله فيك.':'باقي '+Math.max(0,target-count).toLocaleString('ar')+' تسبيحة لإكمال وردك';
- $('#tasbihComplete').classList.toggle('hidden',!done);$('#countBtn').textContent=done?'ابدأ ورداً جديداً':'سَبِّحْ الآن';
+ const target=targetValue(),state=dhikrState(),count=Math.max(0,Number(state.count)||0),done=count>=target;
+ $('#currentDhikr').textContent=dhikrText();
+ $('#counter').textContent=count.toLocaleString('ar');
+ $('#targetDisplay').textContent=target.toLocaleString('ar');
+ $('#tasbihProgress').style.setProperty('--progress',Math.min(100,count/target*100)+'%');
+ $('#progressCaption').textContent=done?'أحسنت! أتممت وردك.':'المتبقي '+Math.max(0,target-count).toLocaleString('ar')+' مرة';
+ $('#tasbihComplete').classList.toggle('hidden',!done);
+ $('#countBtn').textContent=done?'ابدأ من جديد':'اضغط للتسبيح';
  $('.target-presets button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.target)===target));
 }
-function selectDhikr(key){
- activeDhikr=key;const custom=key==='custom';$('#customDhikrFields').classList.toggle('hidden',!custom);
- $('#dhikrTarget').value=tasbihState[key]?.target|| (custom?100:dhikrOptions[key].target);
+function selectDhikr(){
+ activeDhikr=dhikrSelect.value||'subhan';
+ $('#customDhikrFields').classList.toggle('hidden',activeDhikr!=='custom');
+ const state=dhikrState();
+ targetInput.value=state.target|| (activeDhikr==='custom'?100:dhikrOptions[activeDhikr].target);
  renderTasbih();
 }
-$('#dhikrSelect').addEventListener('change',()=>selectDhikr($('#dhikrSelect').value));
-$('#customDhikrText').addEventListener('input',renderTasbih);
-$('#dhikrTarget').addEventListener('change',()=>{
- const target=currentTarget();$('#dhikrTarget').value=target;
- tasbihState[activeDhikr]={...(tasbihState[activeDhikr]||{}),target};saveTasbih();renderTasbih();
+dhikrSelect.addEventListener('change',selectDhikr);
+customInput.addEventListener('input',renderTasbih);
+targetInput.addEventListener('input',()=>{
+ const state=dhikrState();state.target=targetValue();saveTasbih();renderTasbih();
 });
-$('.target-presets button').forEach(b=>b.addEventListener('click',()=>{
- $('#dhikrTarget').value=b.dataset.target;
- tasbihState[activeDhikr]={...(tasbihState[activeDhikr]||{}),target:Number(b.dataset.target)};
- saveTasbih();renderTasbih();
-}));
-$('#countBtn').onclick=()=>{
- const target=currentTarget(),state=tasbihState[activeDhikr]||{count:0,target};
- if(Number(state.count||0)>=target){state.count=0}else{state.count=Number(state.count||0)+1}
- state.target=target;tasbihState[activeDhikr]=state;saveTasbih();renderTasbih();
- if(navigator.vibrate)navigator.vibrate(25);
-};
-$('#resetBtn').onclick=()=>{
- if(!confirm('هل تريد إعادة عداد هذا الذكر إلى الصفر؟'))return;
- tasbihState[activeDhikr]={count:0,target:currentTarget()};saveTasbih();renderTasbih();
-};
-selectDhikr(activeDhikr);
+$('.target-presets').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-target]');if(!b)return;
+ targetInput.value=b.dataset.target;const state=dhikrState();state.target=Number(b.dataset.target);saveTasbih();renderTasbih();
+});
+$('#countBtn').addEventListener('click',()=>{
+ const state=dhikrState(),target=targetValue();
+ if(state.count>=target)state.count=0;
+ else state.count=(Number(state.count)||0)+1;
+ state.target=target;saveTasbih();renderTasbih();
+ if(navigator.vibrate)navigator.vibrate(18);
+});
+$('#undoBtn').addEventListener('click',()=>{
+ const state=dhikrState();state.count=Math.max(0,(Number(state.count)||0)-1);saveTasbih();renderTasbih();
+});
+$('#resetBtn').addEventListener('click',()=>{
+ const state=dhikrState();state.count=0;state.target=targetValue();saveTasbih();renderTasbih();
+});
+selectDhikr();
 $('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');$('#themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
 if(localStorage.getItem('theme')==='dark'){$('body').classList.add('dark');$('#themeBtn').textContent='☀'}
 function fmt(t){return String(t||'--:--').replace(/\s*\([^)]*\)/g,'')}
@@ -96,29 +104,72 @@ $('#refreshPrayer').onclick=()=>requestLocation(()=>{loadPrayer();calcQibla()});
 $('#useDefaultLocation').onclick=useDefault;
 $('#calcMethod').value=String(calcMethod);
 $('#calcMethod').addEventListener('change',()=>{calcMethod=Number($('#calcMethod').value);localStorage.setItem('prayerMethod',String(calcMethod));loadPrayer()});
-async function loadSurahs(){const cached=readApiCache('surahs',30*864e5);if(cached)renderSurahs(cached);try{const j=await fetchJSON('https://api.alquran.cloud/v1/surah');if(!Array.isArray(j.data))throw new Error('invalid surahs');saveApiCache('surahs',j.data);renderSurahs(j.data)}catch(e){if(!cached)$('#surahList').innerHTML='<p class="hint">تعذّر تحميل السور. اتصل بالإنترنت ثم أعد المحاولة.</p>'}}
-function renderSurahs(data){
- $('#surahList').innerHTML=data.map(s=>'<button class="surah" data-surah="'+s.number+'"><span class="surah-num">'+String(s.number).padStart(3,'0')+'</span><span class="surah-info"><b>'+s.name+'</b><small>'+s.revelationType+' · '+s.numberOfAyahs+' آية</small></span><span class="surah-open">‹</span></button>').join('');
- $$('.surah').forEach(b=>b.onclick=()=>openSurah(Number(b.dataset.surah)));
+
+let quranSurahData=[];
+async function loadSurahs(){
+ const cached=readApiCache('surahs',30*864e5);
+ if(cached){quranSurahData=cached;renderSurahs(cached)}
+ try{
+  const j=await fetchJSON('https://api.alquran.cloud/v1/surah');
+  if(!Array.isArray(j.data))throw new Error('قائمة السور غير صالحة');
+  quranSurahData=j.data;saveApiCache('surahs',j.data);renderSurahs(j.data);
+ }catch(e){if(!cached)$('#surahList').innerHTML='<div class="quran-error">تعذّر تحميل قائمة السور. افحص الاتصال ثم اضغط إعادة المحاولة.</div><button id="retrySurahs" type="button" class="secondary-btn">إعادة المحاولة</button>'}
 }
+function renderSurahs(data){
+ $('#surahList').innerHTML=data.map(s=>'<button type="button" class="surah" data-surah="'+s.number+'"><span class="surah-num">'+String(s.number).padStart(3,'0')+'</span><span class="surah-info"><b>'+s.name+'</b><small>'+(s.revelationType==='Meccan'?'مكية':'مدنية')+' · '+s.numberOfAyahs+' آية</small></span><span class="surah-open">‹</span></button>').join('');
+ $$('.surah').forEach(b=>b.addEventListener('click',()=>openSurah(Number(b.dataset.surah))));
+}
+$('#surahList').addEventListener('click',e=>{if(e.target.closest('#retrySurahs'))loadSurahs()});
 $('#surahSearch').addEventListener('input',()=>{
  const term=$('#surahSearch').value.trim().toLocaleLowerCase('ar');
  $$('.surah').forEach(b=>b.hidden=!b.querySelector('.surah-info b').textContent.toLocaleLowerCase('ar').includes(term));
 });
-async function openSurah(n){
+function showQuranReader(){
  $('#quranBrowse').classList.add('hidden');$('#reader').classList.remove('hidden');
- $('#readerTitle').textContent='جاري التحميل…';$('#readerMeta').textContent='';$('#ayahs').innerHTML='<div class="loading">جاري تحميل الآيات…</div>';
- const key='surah-'+n,cached=readApiCache(key,30*864e5);
+}
+async function openSurah(n){
+ showQuranReader();
+ $('#readerTitle').textContent='تحميل السورة…';$('#readerMeta').textContent='';
+ $('#ayahs').innerHTML='<div class="loading">جاري تحميل الآيات…</div>';
+ const cached=readApiCache('surah-'+n,30*864e5);
  if(cached)renderSurah(cached);
- try{const j=await fetchJSON('https://api.alquran.cloud/v1/surah/'+n);if(!j.data?.ayahs)throw new Error('invalid surah');saveApiCache(key,j.data);renderSurah(j.data)}
- catch(e){if(!cached)$('#ayahs').textContent='تعذّر تحميل السورة. تحقق من الإنترنت.'}
+ try{
+  const j=await fetchJSON('https://api.alquran.cloud/v1/surah/'+n);
+  if(!j.data||!Array.isArray(j.data.ayahs))throw new Error('بيانات السورة غير مكتملة');
+  saveApiCache('surah-'+n,j.data);renderSurah(j.data);
+ }catch(e){if(!cached)$('#ayahs').innerHTML='<div class="quran-error">تعذّر تحميل الآيات. تحقق من الإنترنت ثم حاول مجدداً.</div>'}
 }
 function renderSurah(data){
- $('#readerTitle').textContent=data.name;$('#readerMeta').textContent=(data.revelationType==='Meccan'?'مكية':'مدنية')+' · '+data.numberOfAyahs+' آية';
- $('#ayahs').innerHTML=data.ayahs.map(a=>'<span class="ayah">'+a.text+' <span class="ayah-num">۞ '+a.numberInSurah+'</span></span>').join(' ');
- localStorage.setItem('lastSurah',data.number);
+ $('#readerTitle').textContent=data.name;
+ $('#readerMeta').textContent=(data.revelationType==='Meccan'?'مكية':'مدنية')+' · '+data.numberOfAyahs+' آية';
+ $('#ayahs').innerHTML=data.ayahs.map(a=>'<span class="ayah" data-ayah="'+a.numberInSurah+'">'+a.text+' <span class="ayah-num">۞ '+a.numberInSurah+'</span></span>').join(' ');
+ localStorage.setItem('lastSurah',String(data.number));$('#readerTitle').dataset.number=String(data.number);
+ localStorage.setItem('lastAyah','1');
 }
-$('#closeReader').onclick=()=>{$('#reader').classList.add('hidden');$('#quranBrowse').classList.remove('hidden')};
+$('#closeReader').addEventListener('click',()=>{
+ $('#reader').classList.add('hidden');$('#quranBrowse').classList.remove('hidden');
+});
+$('#ayahs').addEventListener('click',e=>{
+ const ayah=e.target.closest('.ayah');if(!ayah)return;
+ localStorage.setItem('lastSurah',String($('#readerTitle').dataset.number||localStorage.getItem('lastSurah')||1));
+ localStorage.setItem('lastAyah',ayah.dataset.ayah);
+ $$('.ayah').forEach(a=>a.classList.remove('ayah-selected'));ayah.classList.add('ayah-selected');
+});
+$('#bookmarkAyah').addEventListener('click',()=>{
+ const n=localStorage.getItem('lastSurah'),a=localStorage.getItem('lastAyah')||'1';
+ if(!n){alert('افتح سورة أولاً لحفظ موضع القراءة.');return}
+ localStorage.setItem('quranBookmark',JSON.stringify({surah:Number(n),ayah:Number(a)}));
+ $('#bookmarkAyah').textContent='✓ تم حفظ الموضع';
+});
+$('#resumeReading').addEventListener('click',()=>{
+ let mark=null;try{mark=JSON.parse(localStorage.getItem('quranBookmark')||'null')}catch(e){}
+ const n=mark?.surah||Number(localStorage.getItem('lastSurah')||0);
+ if(!n){alert('لم تحفظ موضع قراءة بعد.');return}
+ openSurah(n).then(()=>{
+  const a=mark?.ayah||Number(localStorage.getItem('lastAyah')||1);
+  setTimeout(()=>{const el=$('.ayah[data-ayah="'+a+'"]');if(el){el.classList.add('ayah-selected');el.scrollIntoView({behavior:'smooth',block:'center'})}},300);
+ });
+});
 function calcQibla(){const lat=coords.lat*Math.PI/180,lon=coords.lon*Math.PI/180,kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180;const y=Math.sin(kLon-lon),x=Math.cos(lat)*Math.tan(kLat)-Math.sin(lat)*Math.cos(kLon-lon);qibla=(Math.atan2(y,x)*180/Math.PI+360)%360;$('#qiblaDegree').textContent=Math.round(qibla)+'° من الشمال';$('#qiblaStatus').textContent=usingDefaultLocation?'الاتجاه محسوب من مركز أم درمان تقريبياً. حدّث الموقع لنتيجة أدق.':'الاتجاه محسوب من موقعك الحالي؛ السهم لا يستخدم بوصلة الهاتف.';$('#needle').style.transform='rotate('+qibla+'deg)'}
 $('#findQibla').onclick=()=>requestLocation(()=>{calcQibla();$('#qiblaStatus').textContent='تم تحديث الاتجاه من موقعك. السهم محسوب نسبةً للشمال الجغرافي.'});
 $('#themeBtn').setAttribute('type','button');
