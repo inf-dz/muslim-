@@ -1,20 +1,16 @@
 {
   "name": "رفيق المسلم",
   "short_name": "رفيق المسلم",
-  "description": "رفيقك اليومي للقرآن والأذكار والصلاة",
+  "description": "رفيقك اليومي للقرآن والأذكار ومواقيت الصلاة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7f3",
+  "orientation": "portrait",
+  "background_color": "#f4f7f2",
   "theme_color": "#0b3028",
   "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
   ]
 }
