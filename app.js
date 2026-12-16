@@ -44,7 +44,9 @@ function updateNext(){if(!prayerTimes.Fajr)return;const now=new Date(),keys=['Fa
 function useDefault(){coords={...DEFAULT_COORDS};usingDefaultLocation=true;loadPrayer();calcQibla()}
 function requestLocation(onSuccess){if(!navigator.geolocation){$('#locationName').textContent='الموقع غير مدعوم؛ أم درمان مستخدمة';return}navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};usingDefaultLocation=false;onSuccess()},()=>{$('#locationName').textContent='تعذّر تحديد الموقع؛ أم درمان مستخدمة';useDefault()}, {enableHighAccuracy:true,timeout:12000,maximumAge:300000})}
 $('#refreshPrayer').onclick=()=>requestLocation(()=>{loadPrayer();calcQibla()});
-$('#useDefaultLocation').onclick=useDefault;\n$('#calcMethod').value=String(calcMethod);\n$('#calcMethod').addEventListener('change',()=>{calcMethod=Number($('#calcMethod').value);localStorage.setItem('prayerMethod',String(calcMethod));loadPrayer()});
+$('#useDefaultLocation').onclick=useDefault;
+$('#calcMethod').value=String(calcMethod);
+$('#calcMethod').addEventListener('change',()=>{calcMethod=Number($('#calcMethod').value);localStorage.setItem('prayerMethod',String(calcMethod));loadPrayer()});
 async function loadSurahs(){const cached=readApiCache('surahs',30*864e5);if(cached)renderSurahs(cached);try{const j=await fetchJSON('https://api.alquran.cloud/v1/surah');if(!Array.isArray(j.data))throw new Error('invalid surahs');saveApiCache('surahs',j.data);renderSurahs(j.data)}catch(e){if(!cached)$('#surahList').innerHTML='<p class="hint">تعذّر تحميل السور. اتصل بالإنترنت ثم أعد المحاولة.</p>'}}
 function renderSurahs(data){$('#surahList').innerHTML=data.map(s=>'<button class="surah" data-surah="'+s.number+'"><span class="surah-num">'+s.number+'</span><span><b>'+s.name+'</b><small>'+s.englishName+' · '+s.numberOfAyahs+' آية</small></span></button>').join('');$$('.surah').forEach(b=>b.onclick=()=>openSurah(Number(b.dataset.surah)))}
 $('#surahSearch').addEventListener('input',()=>{const term=$('#surahSearch').value.trim();$$('.surah').forEach(b=>b.hidden=!b.textContent.includes(term))});
