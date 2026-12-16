@@ -78,3 +78,15 @@
  .progress-inner strong{font-size:49px}
  .current-dhikr{font-size:22px}
 }
+
+/* Quran reader and simplified tasbih refinements v5 */
+.reader-tools{display:flex;gap:8px;margin:-4px 0 12px;flex-wrap:wrap}
+.reader-tools button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:9px 12px;font:inherit;font-size:12px;cursor:pointer}
+.ayah{border-radius:8px;transition:background .15s}
+.ayah-selected{background:#f4edda;box-shadow:0 0 0 4px #f4edda}
+.quran-error{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--muted);line-height:1.8}
+.tasbih-card .count-btn{font-size:20px;font-weight:700;min-height:66px;box-shadow:0 7px 18px #b18c4a30}
+.tasbih-card .count-btn:active{transform:scale(.98)}
+.tasbih-setup select,.target-input-wrap input{min-height:48px}
+.dark .ayah-selected{background:#3c3828;box-shadow:0 0 0 4px #3c3828}
+@media(max-width:600px){.reader-tools button{flex:1}.tasbih-card{padding:20px 14px}.tasbih-progress{width:180px;height:180px}}
