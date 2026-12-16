@@ -45,8 +45,10 @@ function renderTasbih(){
 function selectDhikr(){
  activeDhikr=dhikrSelect.value||'subhan';
  $('#customDhikrFields').classList.toggle('hidden',activeDhikr!=='custom');
- const state=dhikrState();
- targetInput.value=state.target|| (activeDhikr==='custom'?100:dhikrOptions[activeDhikr].target);
+ const saved=tasbihState[activeDhikr];
+ const defaultTarget=activeDhikr==='custom'?100:dhikrOptions[activeDhikr].target;
+ targetInput.value=saved?.target||defaultTarget;
+ if(!saved)tasbihState[activeDhikr]={count:0,target:defaultTarget};
  renderTasbih();
 }
 dhikrSelect.addEventListener('change',selectDhikr);
