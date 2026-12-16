@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3028"><meta name="description" content="رفيق المسلم - القرآن والأذكار ومواقيت الصلاة والقبلة">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=4">
+<link rel="apple-touch-icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=5">
 <title>رفيق المسلم</title>
 </head>
 <body>
@@ -36,7 +36,7 @@
 <div class="surah-list" id="surahList"><div class="loading">تحميل قائمة السور…</div></div>
 </div>
 <div class="reader hidden" id="reader">
-<div class="reader-top"><button class="reader-back" id="closeReader"><span>→</span> قائمة السور</button><span class="reader-label">القرآن الكريم</span></div>
+<div class="reader-top"><button class="reader-back" id="closeReader" type="button">→ قائمة السور</button><span class="reader-label">القرآن الكريم</span></div><div class="reader-tools"><button id="bookmarkAyah" type="button">☆ حفظ موضع القراءة</button><button id="resumeReading" type="button">↶ آخر موضع</button></div>
 <div class="reader-title-card"><span class="reader-ornament">۞</span><h2 id="readerTitle">السورة</h2><p id="readerMeta">—</p><span class="reader-ornament">۞</span></div>
 <div id="ayahs" class="ayahs"><div class="loading">جاري تحميل الآيات…</div></div>
 </div>
@@ -69,8 +69,8 @@
 <div class="current-dhikr-label">الذكر الحالي</div><p class="current-dhikr" id="currentDhikr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p>
 <div class="tasbih-progress" id="tasbihProgress" style="--progress:0%"><div class="progress-inner"><strong id="counter">0</strong><small>من <span id="targetDisplay">100</span></small></div></div>
 <p class="progress-caption" id="progressCaption">باقي 100 تسبيحة لإكمال وردك</p>
-<button type="button" class="primary count-btn" id="countBtn">سَبِّحْ الآن</button>
-<div class="counter-actions"><button type="button" class="reset-btn" id="resetBtn">إعادة العداد ↻</button></div>
+<button type="button" class="primary count-btn" id="countBtn" aria-label="زيادة عداد التسبيح">اضغط للتسبيح</button>
+<div class="counter-actions"><button type="button" class="reset-btn" id="resetBtn">تصفير العداد</button><button type="button" class="reset-btn" id="undoBtn">تراجع عن آخر ضغطة</button></div>
 <div class="tasbih-complete hidden" id="tasbihComplete" role="status">تقبّل الله منك، أتممت الورد! 🌿</div>
 <small class="save-note">يُحفظ تقدمك تلقائياً على هذا الجهاز.</small>
 </div>
@@ -88,5 +88,5 @@
 <button class="nav-item" data-go="tasbih"><span>◎</span><small>التسبيح</small></button>
 <button class="nav-item" data-go="qibla"><span>⌖</span><small>القبلة</small></button>
 </nav>
-<script src="./app.js?v=4"></script>
+<script src="./app.js?v=5"></script>
 </body></html>
