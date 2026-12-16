@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3028"><meta name="description" content="رفيق المسلم - القرآن والأذكار ومواقيت الصلاة والقبلة">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css"><title>رفيق المسلم</title>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">۞</span><span><b>رفيق المسلم</b><small>طمأنينةٌ في كل يوم</small></span></a><button class="icon-btn" id="themeBtn" aria-label="تغيير المظهر">☾</button></header>
+<main>
+<section class="hero">
+ <div class="hero-copy"><span class="eyebrow">السَّلَامُ عَلَيْكُمْ</span><h1>قلبٌ مطمئن،<br><em>ويومٌ عامرٌ بالذكر.</em></h1><p>رفيقك اليومي للعبادة والسكينة.</p><div class="hero-actions"><button class="primary" data-go="prayer">مواقيت الصلاة <span>←</span></button><button class="ghost" data-go="quran">اقرأ القرآن</button></div></div>
+ <div class="hero-art"><div class="moon"></div><div class="mosque">۞</div><div class="art-caption">وَاذْكُر رَّبَّكَ كَثِيرًا</div></div>
+</section>
+<section class="date-row"><div><span class="muted">التاريخ الهجري</span><strong id="hijriDate">جارٍ التحميل…</strong></div><div class="date-sep"></div><div><span class="muted">التاريخ الميلادي</span><strong id="gregDate">—</strong></div><div class="date-sep"></div><div><span class="muted">الموقع</span><strong id="locationName">تحديد الموقع</strong></div></section>
+<section class="section" id="prayer"><div class="section-head"><div><span class="eyebrow">لا تنسَ صلاتك</span><h2>مواقيت الصلاة</h2></div><button class="text-btn" id="refreshPrayer">تحديث ↻</button></div>
+<div class="next-prayer"><div><span class="muted">الصلاة القادمة</span><h3 id="nextName">—</h3><p id="nextCountdown">جارٍ تحديد المواقيت</p></div><div class="next-icon">☼</div></div>
+<div class="prayer-grid" id="prayerGrid"><div class="loading">يتم تحميل المواقيت…</div></div><p class="hint" id="prayerHint">تُحسب المواقيت وفق طريقة أم القرى افتراضياً. يمكنك تحديث موقعك من زر التحديث.</p>
+</section>
+<section class="section" id="quran"><div class="section-head"><div><span class="eyebrow">كلام الله تعالى</span><h2>القرآن الكريم</h2></div><span class="pill">114 سورة</span></div>
+<div class="quran-feature"><div class="quran-icon">﷽</div><div><h3>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</h3><p>اقرأ واستمع وتدبّر آيات الله.</p></div><button class="primary small" id="openSurahs">تصفح السور</button></div>
+<div class="surah-list" id="surahList"><div class="loading">تحميل قائمة السور…</div></div>
+<div class="reader hidden" id="reader"><div class="reader-head"><button class="text-btn" id="closeReader">→ رجوع</button><h3 id="readerTitle">السورة</h3></div><div id="ayahs" class="ayahs"></div></div>
+</section>
+<section class="section" id="adhkar"><div class="section-head"><div><span class="eyebrow">حصنك اليومي</span><h2>الأذكار والأدعية</h2></div></div>
+<div class="tabs"><button class="tab active" data-kind="morning">الصباح</button><button class="tab" data-kind="evening">المساء</button><button class="tab" data-kind="sleep">النوم</button><button class="tab" data-kind="dua">أدعية</button></div>
+<div id="dhikrList" class="dhikr-list"></div>
+</section>
+<section class="section" id="tasbih"><div class="section-head"><div><span class="eyebrow">اذكر الله</span><h2>المسبحة الإلكترونية</h2></div></div>
+<div class="tasbih-card"><p class="muted">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p><div class="counter" id="counter">0</div><div class="counter-actions"><button class="primary count-btn" id="countBtn">تسبيح</button><button class="reset-btn" id="resetBtn">إعادة ↻</button></div><small>يُحفظ العدد على هذا الجهاز تلقائياً.</small></div>
+</section>
+<section class="section" id="qibla"><div class="section-head"><div><span class="eyebrow">وجهتك إلى القبلة</span><h2>اتجاه القبلة</h2></div></div>
+<div class="qibla-card"><div class="compass"><div class="compass-n">N</div><div class="needle" id="needle">▲</div><div class="kaaba">▣</div></div><div><h3 id="qiblaDegree">—° من الشمال</h3><p id="qiblaStatus" class="muted">اسمح بالوصول للموقع لحساب الاتجاه.</p><button class="primary small" id="findQibla">تحديد الاتجاه</button></div></div>
+</section>
+<section class="section"><div class="section-head"><div><span class="eyebrow">تذكير بالخير</span><h2>تذكير يومي</h2></div></div><div class="reminder"><div><b>اجعل الذكر عادةً لا تنقطع</b><p>فعّل التذكير من جهازك لتتذكر وردك اليومي.</p></div><button class="ghost" id="notifyBtn">تفعيل التنبيهات</button></div><p class="hint" id="notifyStatus">قد لا تعمل الإشعارات في الخلفية على جميع المتصفحات أو الأجهزة.</p></section>
+</main>
+<footer><div class="brand"><span class="brand-mark">۞</span><b>رفيق المسلم</b></div><p>اللهم اجعل هذا العمل خالصاً لوجهك الكريم.</p><small>المواقيت والبيانات تحتاج اتصالاً بالإنترنت عند أول تحميل.</small></footer>
+<nav class="bottom-nav"><button class="nav-item active" data-go="top"><span>⌂</span>الرئيسية</button><button class="nav-item" data-go="prayer"><span>◷</span>الصلاة</button><button class="nav-item" data-go="quran"><span>۞</span>القرآن</button><button class="nav-item" data-go="adhkar"><span>☼</span>الأذكار</button><button class="nav-item" data-go="tasbih"><span>◎</span>التسبيح</button></nav>
+<script src="app.js"></script>
+</body></html>
