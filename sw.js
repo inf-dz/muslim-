@@ -26,7 +26,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
 
-  const refreshFirst=request.mode==='navigate'||/\\.(html|js|css|webmanifest)$/.test(url.pathname);
+  const refreshFirst=request.mode==='navigate'||/\.(html|js|css|webmanifest)$/.test(url.pathname);
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     if(refreshFirst){
