@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3028"><meta name="description" content="رفيق المسلم - القرآن والأذكار ومواقيت الصلاة والقبلة">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=3">
+<link rel="apple-touch-icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=4">
 <title>رفيق المسلم</title>
 </head>
 <body>
@@ -28,18 +28,52 @@
 <div class="card location-card"><div><b>موقع الحساب</b><p id="locationName" class="muted">أم درمان (افتراضي)</p></div><button class="secondary-btn" id="useDefaultLocation">استخدام أم درمان</button></div>
 <p class="hint" id="prayerHint">طريقة الحساب الافتراضية: أم القرى. قد تختلف المواقيت المحلية قليلاً؛ اختر الطريقة المعتمدة لدى الجهة المحلية عند الحاجة.</p>
 </section>
-<section class="app-page" id="quran"><div class="page-heading"><span class="eyebrow">كلام الله تعالى</span><h1>القرآن الكريم</h1><p class="muted">اقرأ وتدبّر آيات الله.</p></div>
-<div class="quran-feature"><div class="quran-icon">﷽</div><div><h3>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</h3><p>114 سورة من كتاب الله الكريم</p></div></div>
-<div class="search-wrap"><input id="surahSearch" type="search" placeholder="ابحث عن سورة..." aria-label="ابحث عن سورة"></div>
+<section class="app-page quran-page" id="quran">
+<div class="page-heading quran-heading"><span class="eyebrow">كلام الله تعالى</span><h1>القرآن الكريم</h1><p class="muted">اقرأ آيات الله بتدبّر وطمأنينة.</p></div>
+<div id="quranBrowse">
+<div class="quran-feature"><div class="quran-icon">﷽</div><div><h3>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</h3><p>اختر سورة لبدء القراءة · 114 سورة</p></div></div>
+<div class="search-wrap quran-search"><span aria-hidden="true">⌕</span><input id="surahSearch" type="search" placeholder="ابحث باسم السورة..." aria-label="ابحث عن سورة"></div>
 <div class="surah-list" id="surahList"><div class="loading">تحميل قائمة السور…</div></div>
-<div class="reader hidden" id="reader"><div class="reader-head"><button class="text-btn" id="closeReader">→ رجوع للسور</button><h2 id="readerTitle">السورة</h2></div><div id="ayahs" class="ayahs"></div></div>
+</div>
+<div class="reader hidden" id="reader">
+<div class="reader-top"><button class="reader-back" id="closeReader"><span>→</span> قائمة السور</button><span class="reader-label">القرآن الكريم</span></div>
+<div class="reader-title-card"><span class="reader-ornament">۞</span><h2 id="readerTitle">السورة</h2><p id="readerMeta">—</p><span class="reader-ornament">۞</span></div>
+<div id="ayahs" class="ayahs"><div class="loading">جاري تحميل الآيات…</div></div>
+</div>
 </section>
 <section class="app-page" id="adhkar"><div class="page-heading"><span class="eyebrow">حصنك اليومي</span><h1>الأذكار والأدعية</h1><p class="muted">اجعل لسانك رطباً بذكر الله.</p></div>
 <div class="tabs"><button class="tab active" data-kind="morning">الصباح</button><button class="tab" data-kind="evening">المساء</button><button class="tab" data-kind="sleep">النوم</button><button class="tab" data-kind="dua">أدعية</button></div>
 <div id="dhikrList" class="dhikr-list"></div>
 </section>
-<section class="app-page" id="tasbih"><div class="page-heading"><span class="eyebrow">اذكر الله</span><h1>المسبحة الإلكترونية</h1><p class="muted">سبّح في أي وقت وأكمل وردك.</p></div>
-<div class="tasbih-card card"><p class="muted">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p><div class="counter" id="counter">0</div><div class="counter-actions"><button class="primary count-btn" id="countBtn">تسبيح</button><button class="reset-btn" id="resetBtn">إعادة ↻</button></div><small>يُحفظ العدد على هذا الجهاز تلقائياً.</small></div>
+<section class="app-page tasbih-page" id="tasbih">
+<div class="page-heading"><span class="eyebrow">اذكر الله في كل وقت</span><h1>المسبحة الإلكترونية</h1><p class="muted">اختر ذكرك وحدد وردك وابدأ التسبيح.</p></div>
+<div class="tasbih-setup card">
+<label for="dhikrSelect">اختر الذكر</label>
+<select id="dhikrSelect">
+<option value="subhan">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</option>
+<option value="subhanallah">سُبْحَانَ اللَّهِ</option>
+<option value="hamd">الْحَمْدُ لِلَّهِ</option>
+<option value="akbar">اللَّهُ أَكْبَرُ</option>
+<option value="tahlil">لَا إِلَهَ إِلَّا اللَّهُ</option>
+<option value="istighfar">أَسْتَغْفِرُ اللَّهَ</option>
+<option value="hawqala">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option>
+<option value="custom">ذكر مخصص…</option>
+</select>
+<div id="customDhikrFields" class="custom-dhikr-fields hidden">
+<label for="customDhikrText">اكتب الذكر</label><input id="customDhikrText" type="text" maxlength="120" placeholder="اكتب الذكر الذي تريد تكراره">
+</div>
+<div class="target-row"><label for="dhikrTarget">العدد المستهدف</label><div class="target-input-wrap"><input id="dhikrTarget" type="number" min="1" max="100000" value="100" inputmode="numeric"><span>مرة</span></div></div>
+<div class="target-presets"><button type="button" data-target="33">33</button><button type="button" data-target="100" class="selected">100</button><button type="button" data-target="300">300</button><button type="button" data-target="1000">1000</button></div>
+</div>
+<div class="tasbih-card card">
+<div class="current-dhikr-label">الذكر الحالي</div><p class="current-dhikr" id="currentDhikr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p>
+<div class="tasbih-progress" id="tasbihProgress" style="--progress:0%"><div class="progress-inner"><strong id="counter">0</strong><small>من <span id="targetDisplay">100</span></small></div></div>
+<p class="progress-caption" id="progressCaption">باقي 100 تسبيحة لإكمال وردك</p>
+<button type="button" class="primary count-btn" id="countBtn">سَبِّحْ الآن</button>
+<div class="counter-actions"><button type="button" class="reset-btn" id="resetBtn">إعادة العداد ↻</button></div>
+<div class="tasbih-complete hidden" id="tasbihComplete" role="status">تقبّل الله منك، أتممت الورد! 🌿</div>
+<small class="save-note">يُحفظ تقدمك تلقائياً على هذا الجهاز.</small>
+</div>
 </section>
 <section class="app-page" id="qibla"><div class="page-heading"><span class="eyebrow">وجهتك إلى القبلة</span><h1>اتجاه القبلة</h1><p class="muted">الاتجاه محسوب من موقعك إلى الكعبة المشرفة.</p></div>
 <div class="qibla-card card"><div class="compass"><div class="compass-n">N</div><div class="needle" id="needle">▲</div><div class="kaaba">▣</div></div><div class="qibla-info"><h2 id="qiblaDegree">—° من الشمال</h2><p id="qiblaStatus" class="muted">اسمح بالوصول للموقع لحساب الاتجاه.</p><button class="primary small" id="findQibla">تحديث الموقع</button></div></div>
@@ -54,5 +88,5 @@
 <button class="nav-item" data-go="tasbih"><span>◎</span><small>التسبيح</small></button>
 <button class="nav-item" data-go="qibla"><span>⌖</span><small>القبلة</small></button>
 </nav>
-<script src="./app.js?v=3"></script>
+<script src="./app.js?v=4"></script>
 </body></html>
