@@ -1,33 +1,60 @@
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const prayerNames={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
-let coords={lat:15.5007,lon:32.5599}, prayerTimes={}, qibla=0;
+const prayerNames={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
+const DEFAULT_COORDS={lat:15.64453,lon:32.47773};
+let coords={...DEFAULT_COORDS},usingDefaultLocation=true,prayerTimes={},nextPrayerTimer=null,qibla=0;
+const CACHE_KEY="rafiq-muslim-data-v2";
 const adhkar={
 morning:[["أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.","مرة واحدة"],["اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.","مرة واحدة"],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","100 مرة"],["قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.","3 مرات"]],
 evening:[["أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.","مرة واحدة"],["اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.","مرة واحدة"],["أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.","3 مرات"]],
 sleep:[["بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.","مرة واحدة"],["اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.","3 مرات"],["سُبْحَانَ اللَّهِ","33 مرة"],["الْحَمْدُ لِلَّهِ","33 مرة"],["اللَّهُ أَكْبَرُ","34 مرة"]],
 dua:[["رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.","البقرة: 201"],["رَبِّ زِدْنِي عِلْمًا.","طه: 114"],["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.","دعاء نبوي"]]};
-function showDhikr(k){$('#dhikrList').innerHTML=adhkar[k].map(x=>`<article class="dhikr-card"><p>${x[0]}</p><small class="muted">${x[1]}</small></article>`).join('')}
+function showPage(id){const page=document.getElementById(id);if(!page)return;$$('.app-page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.go===id));window.scrollTo({top:0,behavior:'instant'});history.replaceState(null,'','#'+id)}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+function showDhikr(k){$('#dhikrList').innerHTML=adhkar[k].map(x=>'<article class="dhikr-card"><p>'+x[0]+'</p><small class="muted">'+x[1]+'</small></article>').join('')}
 $$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');showDhikr(b.dataset.kind)});showDhikr('morning');
-let count=+(localStorage.tasbih||0);$('#counter').textContent=count;$('#countBtn').onclick=()=>{count++;localStorage.tasbih=count;$('#counter').textContent=count};$('#resetBtn').onclick=()=>{count=0;localStorage.tasbih=0;$('#counter').textContent=0};
-$$('[data-go]').forEach(b=>b.onclick=()=>{let id=b.dataset.go; if(id==='top')window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(id)?.scrollIntoView({behavior:'smooth'});$$('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.go===id))});
-$('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light';$('#themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};if(localStorage.theme==='dark'){$('body').classList.add('dark');$('#themeBtn').textContent='☀'}
-function fmt(t){return (t||'--:--').replace(/\s*\([^)]*\)/g,'')}
+let count=Number(localStorage.getItem('tasbih')||0);$('#counter').textContent=count;
+$('#countBtn').onclick=()=>{count++;localStorage.setItem('tasbih',count);$('#counter').textContent=count};
+$('#resetBtn').onclick=()=>{if(!confirm('هل تريد تصفير عداد التسبيح؟'))return;count=0;localStorage.setItem('tasbih',0);$('#counter').textContent=0};
+$('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');$('#themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
+if(localStorage.getItem('theme')==='dark'){$('body').classList.add('dark');$('#themeBtn').textContent='☀'}
+function fmt(t){return String(t||'--:--').replace(/\s*\([^)]*\)/g,'')}
+async function fetchJSON(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.code&&j.code!==200)throw new Error(j.status||'API error');return j}
+function saveApiCache(key,data){try{const old=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}');old[key]={savedAt:Date.now(),data};localStorage.setItem(CACHE_KEY,JSON.stringify(old))}catch(e){}}
+function readApiCache(key,maxAge=7*864e5){try{const item=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')[key];return item&&Date.now()-item.savedAt<maxAge?item.data:null}catch(e){return null}}
 async function loadPrayer(){
  $('#prayerGrid').innerHTML='<div class="loading">يتم تحميل المواقيت…</div>';
+ const cacheKey='prayer-'+coords.lat.toFixed(3)+'-'+coords.lon.toFixed(3)+'-'+new Date().toDateString();
  try{
- const r=await fetch(`https://api.aladhan.com/v1/timings?latitude=${coords.lat}&longitude=${coords.lon}&method=4`);const j=await r.json();if(j.code!==200)throw Error('api');
- prayerTimes=j.data.timings;const d=j.data.date.hijri;$('#hijriDate').textContent=`${d.day} ${d.month.ar} ${d.year} هـ`;$('#gregDate').textContent=j.data.date.readable;
- $('#prayerGrid').innerHTML=['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(k=>`<div class="prayer-tile"><span>${prayerNames[k]}</span><b>${fmt(prayerTimes[k])}</b></div>`).join('');
- $('#locationName').textContent=coords.lat===15.5007?'أم درمان (افتراضي)':'موقعك الحالي';updateNext();setInterval(updateNext,30000);
- }catch(e){$('#prayerGrid').innerHTML='<div class="loading">تعذّر تحميل المواقيت. تحقق من اتصال الإنترنت ثم حدّث الصفحة.</div>';$('#nextCountdown').textContent='المواقيت غير متاحة حالياً'}
+ const j=await fetchJSON('https://api.aladhan.com/v1/timings?latitude='+encodeURIComponent(coords.lat)+'&longitude='+encodeURIComponent(coords.lon)+'&method=4');
+ if(!j.data?.timings||!j.data?.date?.hijri)throw new Error('بيانات المواقيت غير مكتملة');
+ saveApiCache(cacheKey,j.data);renderPrayer(j.data);
+ }catch(e){const cached=readApiCache(cacheKey);if(cached){renderPrayer(cached);$('#prayerHint').textContent='تعذّر الاتصال؛ نعرض آخر مواقيت محفوظة.'}else{$('#prayerGrid').innerHTML='<div class="loading">تعذّر تحميل المواقيت. تحقق من الإنترنت أو حدّث الموقع.</div>';$('#nextCountdown').textContent='المواقيت غير متاحة حالياً';$('#homeNextCountdown').textContent='المواقيت غير متاحة حالياً'}}
 }
-function updateNext(){if(!prayerTimes.Fajr)return;let now=new Date(),keys=['Fajr','Dhuhr','Asr','Maghrib','Isha'],next=null,when=null;for(let k of keys){let [h,m]=fmt(prayerTimes[k]).split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d>now){next=k;when=d;break}}if(!next){next='Fajr';when=new Date();when.setDate(when.getDate()+1);let [h,m]=fmt(prayerTimes.Fajr).split(':').map(Number);when.setHours(h,m,0,0)}let ms=when-now,hh=Math.floor(ms/3600000),mm=Math.floor(ms%3600000/60000);$('#nextName').textContent=prayerNames[next];$('#nextCountdown').textContent=`متبقي ${hh} ساعة و${mm} دقيقة`}
-function getLocation(){if(!navigator.geolocation){loadPrayer();return}navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};loadPrayer();calcQibla()},()=>loadPrayer(),{enableHighAccuracy:true,timeout:9000})}
-$('#refreshPrayer').onclick=getLocation;getLocation();
-async function loadSurahs(){try{let r=await fetch('https://api.alquran.cloud/v1/surah');let j=await r.json();$('#surahList').innerHTML=j.data.map(s=>`<button class="surah" data-surah="${s.number}"><span class="surah-num">${s.number}</span><span><b>${s.name}</b><small>${s.englishName} · ${s.numberOfAyahs} آية</small></span></button>`).join('');$$('.surah').forEach(b=>b.onclick=()=>openSurah(+b.dataset.surah))}catch(e){$('#surahList').innerHTML='<p class="hint">تعذّر تحميل السور. تحقق من الإنترنت.</p>'}}
-async function openSurah(n){$('#reader').classList.remove('hidden');$('#readerTitle').textContent='جاري التحميل…';$('#ayahs').textContent='';$('#reader').scrollIntoView({behavior:'smooth'});try{let r=await fetch(`https://api.alquran.cloud/v1/surah/${n}`),j=await r.json();$('#readerTitle').textContent=j.data.name;$('#ayahs').innerHTML=j.data.ayahs.map(a=>`<span class="ayah">${a.text} <span class="ayah-num">۞ ${a.numberInSurah}</span></span>`).join(' ')}catch(e){$('#ayahs').textContent='تعذّر تحميل السورة.'}}
-$('#openSurahs').onclick=()=>$('#surahList').scrollIntoView({behavior:'smooth'});$('#closeReader').onclick=()=>$('#reader').classList.add('hidden');loadSurahs();
-function calcQibla(){let lat=coords.lat*Math.PI/180,lon=coords.lon*Math.PI/180,kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180;let y=Math.sin(kLon-lon),x=Math.cos(lat)*Math.tan(kLat)-Math.sin(lat)*Math.cos(kLon-lon);qibla=(Math.atan2(y,x)*180/Math.PI+360)%360;$('#qiblaDegree').textContent=`${Math.round(qibla)}° من الشمال`;$('#qiblaStatus').textContent='الاتجاه محسوب من موقعك إلى الكعبة المشرفة.';$('#needle').style.transform=`rotate(${qibla}deg)`}
-$('#findQibla').onclick=()=>{if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};calcQibla()},()=>$('#qiblaStatus').textContent='لم نتمكن من الوصول للموقع. فعّل إذن الموقع.')};calcQibla();
-$('#notifyBtn').onclick=async()=>{if(!('Notification'in window)){$('#notifyStatus').textContent='هذا المتصفح لا يدعم الإشعارات.';return}let p=await Notification.requestPermission();$('#notifyStatus').textContent=p==='granted'?'تم منح إذن الإشعارات. التذكير المجدول يحتاج دعماً إضافياً من خادم أو تطبيق أصلي.':'لم يتم منح إذن الإشعارات.'};
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function renderPrayer(data){
+ prayerTimes=data.timings;const d=data.date.hijri;$('#hijriDate').textContent=d.day+' '+d.month.ar+' '+d.year+' هـ';$('#gregDate').textContent=data.date.readable;
+ $('#prayerGrid').innerHTML=['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(k=>'<div class="prayer-tile"><span>'+prayerNames[k]+'</span><b>'+fmt(prayerTimes[k])+'</b></div>').join('');
+ $('#locationName').textContent=usingDefaultLocation?'أم درمان، السودان (افتراضي)':'موقعك الحالي';updateNext();
+ if(nextPrayerTimer)clearInterval(nextPrayerTimer);nextPrayerTimer=setInterval(updateNext,30000);
+}
+function updateNext(){if(!prayerTimes.Fajr)return;const now=new Date(),keys=['Fajr','Dhuhr','Asr','Maghrib','Isha'];let next=null,when=null;for(const k of keys){const [h,m]=fmt(prayerTimes[k]).split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d>now){next=k;when=d;break}}
+ if(!next){next='Fajr';when=new Date();when.setDate(when.getDate()+1);const [h,m]=fmt(prayerTimes.Fajr).split(':').map(Number);when.setHours(h,m,0,0)}
+ const ms=Math.max(0,when-now),hh=Math.floor(ms/36e5),mm=Math.floor(ms%36e5/6e4),label='متبقي '+hh+' ساعة و'+mm+' دقيقة';
+ $('#nextName').textContent=prayerNames[next];$('#nextCountdown').textContent=label;$('#homeNextName').textContent=prayerNames[next];$('#homeNextCountdown').textContent=label;
+}
+function useDefault(){coords={...DEFAULT_COORDS};usingDefaultLocation=true;loadPrayer();calcQibla()}
+function requestLocation(onSuccess){if(!navigator.geolocation){$('#locationName').textContent='الموقع غير مدعوم؛ أم درمان مستخدمة';return}navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};usingDefaultLocation=false;onSuccess()},()=>{$('#locationName').textContent='تعذّر تحديد الموقع؛ أم درمان مستخدمة';useDefault()}, {enableHighAccuracy:true,timeout:12000,maximumAge:300000})}
+$('#refreshPrayer').onclick=()=>requestLocation(()=>{loadPrayer();calcQibla()});
+$('#useDefaultLocation').onclick=useDefault;
+async function loadSurahs(){const cached=readApiCache('surahs',30*864e5);if(cached)renderSurahs(cached);try{const j=await fetchJSON('https://api.alquran.cloud/v1/surah');if(!Array.isArray(j.data))throw new Error('invalid surahs');saveApiCache('surahs',j.data);renderSurahs(j.data)}catch(e){if(!cached)$('#surahList').innerHTML='<p class="hint">تعذّر تحميل السور. اتصل بالإنترنت ثم أعد المحاولة.</p>'}}
+function renderSurahs(data){$('#surahList').innerHTML=data.map(s=>'<button class="surah" data-surah="'+s.number+'"><span class="surah-num">'+s.number+'</span><span><b>'+s.name+'</b><small>'+s.englishName+' · '+s.numberOfAyahs+' آية</small></span></button>').join('');$$('.surah').forEach(b=>b.onclick=()=>openSurah(Number(b.dataset.surah)))}
+$('#surahSearch').addEventListener('input',()=>{const term=$('#surahSearch').value.trim();$$('.surah').forEach(b=>b.hidden=!b.textContent.includes(term))});
+async function openSurah(n){$('#reader').classList.remove('hidden');$('#readerTitle').textContent='جاري التحميل…';$('#ayahs').textContent='';const key='surah-'+n;const cached=readApiCache(key,30*864e5);if(cached)renderSurah(cached);try{const j=await fetchJSON('https://api.alquran.cloud/v1/surah/'+n);if(!j.data?.ayahs)throw new Error('invalid surah');saveApiCache(key,j.data);renderSurah(j.data)}catch(e){if(!cached)$('#ayahs').textContent='تعذّر تحميل السورة. تحقق من الإنترنت.'}}
+function renderSurah(data){$('#readerTitle').textContent=data.name;$('#ayahs').innerHTML=data.ayahs.map(a=>'<span class="ayah">'+a.text+' <span class="ayah-num">۞ '+a.numberInSurah+'</span></span>').join(' ');localStorage.setItem('lastSurah',data.number)}
+$('#closeReader').onclick=()=>$('#reader').classList.add('hidden');
+function calcQibla(){const lat=coords.lat*Math.PI/180,lon=coords.lon*Math.PI/180,kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180;const y=Math.sin(kLon-lon),x=Math.cos(lat)*Math.tan(kLat)-Math.sin(lat)*Math.cos(kLon-lon);qibla=(Math.atan2(y,x)*180/Math.PI+360)%360;$('#qiblaDegree').textContent=Math.round(qibla)+'° من الشمال';$('#qiblaStatus').textContent=usingDefaultLocation?'الاتجاه محسوب من مركز أم درمان تقريبياً. حدّث الموقع لنتيجة أدق.':'الاتجاه محسوب من موقعك الحالي؛ السهم لا يستخدم بوصلة الهاتف.';$('#needle').style.transform='rotate('+qibla+'deg)'}
+$('#findQibla').onclick=()=>requestLocation(()=>{calcQibla();$('#qiblaStatus').textContent='تم تحديث الاتجاه من موقعك. السهم محسوب نسبةً للشمال الجغرافي.'});
+$('#themeBtn').setAttribute('type','button');
+const hash=location.hash.replace('#','');if(['home','prayer','quran','adhkar','tasbih','qibla'].includes(hash))showPage(hash);
+$('#todayLabel').textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'short'}).format(new Date());
+useDefault();loadSurahs();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW registration failed',err)));
