@@ -1,5 +1,5 @@
-const CACHE='rafiq-muslim-shell-v3';
-const CORE=['./','./index.html','./style.css?v=3','./app.js?v=3','./manifest.webmanifest','./icon.svg'];
+const CACHE='rafiq-muslim-shell-v4';
+const CORE=['./','./index.html','./style.css?v=4','./app.js?v=4','./manifest.webmanifest','./icon.svg'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(
