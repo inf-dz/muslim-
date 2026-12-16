@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const prayerNames={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
 const DEFAULT_COORDS={lat:15.64453,lon:32.47773};
-const savedMethod=Number(localStorage.getItem('prayerMethod')||4);\nlet coords={...DEFAULT_COORDS},usingDefaultLocation=true,prayerTimes={},nextPrayerTimer=null,qibla=0,calcMethod=[2,3,4,5].includes(savedMethod)?savedMethod:4;
+const savedMethod=Number(localStorage.getItem('prayerMethod')||4);
+let coords={...DEFAULT_COORDS},usingDefaultLocation=true,prayerTimes={},nextPrayerTimer=null,qibla=0,calcMethod=[2,3,4,5].includes(savedMethod)?savedMethod:4;
 const CACHE_KEY="rafiq-muslim-data-v2";
 const adhkar={
 morning:[["أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.","مرة واحدة"],["اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.","مرة واحدة"],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","100 مرة"],["قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.","3 مرات"]],
