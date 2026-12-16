@@ -5,3 +5,76 @@
 @media(max-width:360px){.nav-item span{font-size:19px}.nav-item small{font-size:9px}.hero h1{font-size:28px}.home-next{flex-wrap:wrap}.today-label{display:none}.prayer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .method-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:12px 0}.method-row label{font-size:13px;font-weight:600}.method-row select{max-width:58%;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px}@media(max-width:360px){.method-row{align-items:flex-start;flex-direction:column}.method-row select{max-width:100%;width:100%}}
+/* Quran reading experience */
+.quran-page .quran-heading{margin-bottom:18px}
+.quran-feature{min-height:94px;padding:18px 22px;border:1px solid #dce7dc;background:linear-gradient(115deg,#edf4ed,#f8f5e9);align-items:center}
+.quran-icon{width:52px;height:52px;display:grid;place-items:center;flex:0 0 52px;border-radius:16px;background:#fff;color:#a1844b;box-shadow:0 5px 16px #18362e0c}
+.quran-feature h3{font-size:21px;line-height:1.5}
+.quran-search{position:relative;margin:18px 0 14px}
+.quran-search>span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:25px;color:#9b875c;pointer-events:none}
+.quran-search input{padding:14px 48px 14px 15px;border-radius:15px}
+.surah-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.surah{min-width:0;min-height:76px;padding:12px 14px;display:flex;direction:rtl;gap:12px;border-radius:15px;box-shadow:0 4px 14px #18362e06;transition:transform .15s,border-color .15s}
+.surah:active{transform:scale(.985)}
+.surah-num{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:#f7f4e9;font-size:12px;font-weight:700}
+.surah-info{min-width:0;flex:1;text-align:right}
+.surah-info b{font-family:Amiri,serif;font-size:21px;line-height:1.4}
+.surah-info small{display:block;margin-top:3px;font-size:11px;white-space:nowrap}
+.surah-open{font-size:25px;color:#b29458}
+.reader{padding:0;background:transparent;box-shadow:none}
+.reader-top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.reader-back{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-size:13px}
+.reader-back span{font-size:17px;margin-left:5px}
+.reader-label{font-size:12px;color:var(--muted)}
+.reader-title-card{position:relative;overflow:hidden;text-align:center;padding:23px 16px;margin-bottom:14px;border-radius:19px;background:linear-gradient(120deg,#0b3028,#1c5544);color:white}
+.reader-title-card h2{font-family:Amiri,serif;font-size:32px;margin:2px 0}
+.reader-title-card p{font-size:12px;color:#e2d1a4;margin:0}
+.reader-ornament{color:#d8bd7e;font-size:19px}
+.ayahs{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px;font-family:Amiri,serif;font-size:27px;line-height:2.35;text-align:justify;direction:rtl}
+.ayah{display:inline}
+.ayah-num{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;margin:0 3px;color:#98783e;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;border:1px solid #d8c28e;border-radius:50%;vertical-align:middle}
+/* Interactive tasbih */
+.tasbih-setup{padding:18px;margin:0 0 14px}
+.tasbih-setup>label,.custom-dhikr-fields label,.target-row>label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.tasbih-setup select,.custom-dhikr-fields input,.target-input-wrap input{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.custom-dhikr-fields{margin-top:13px}
+.target-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}
+.target-row>label{margin:0}
+.target-input-wrap{display:flex;align-items:center;gap:8px}
+.target-input-wrap input{width:105px;padding:9px 10px;text-align:center}
+.target-input-wrap span{font-size:12px;color:var(--muted)}
+.target-presets{display:flex;gap:8px;margin-top:13px}
+.target-presets button{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 5px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px}
+.target-presets button.selected{border-color:#b99a5d;background:#f4efdf;color:#70572c;font-weight:700}
+.tasbih-card{padding:22px 18px 20px}
+.current-dhikr-label{font-size:11px;color:var(--muted)}
+.current-dhikr{font-family:Amiri,serif;font-size:24px;line-height:1.8;margin:5px 0 15px;color:var(--ink)}
+.tasbih-progress{width:208px;height:208px;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#b18c4a var(--progress),#e9eee8 var(--progress));position:relative}
+.tasbih-progress:before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--surface)}
+.progress-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.progress-inner strong{font-size:54px;line-height:1.2;color:#a78343}
+.progress-inner small{font-size:12px;color:var(--muted)}
+.progress-caption{font-size:12px;color:var(--muted);margin:0 0 17px}
+.count-btn{width:min(100%,280px);min-height:58px;font-size:18px;border-radius:17px;touch-action:manipulation}
+.counter-actions{margin-top:10px}
+.tasbih-card .reset-btn{background:transparent;border:1px solid var(--line);padding:9px 16px;font-size:12px}
+.tasbih-complete{margin:15px auto 0;padding:12px;border-radius:12px;background:#edf5e9;color:#285b39;font-size:13px;font-weight:700}
+.save-note{display:block;margin-top:15px;color:var(--muted);font-size:11px}
+.dark .quran-feature{background:#20372b;border-color:var(--line)}
+.dark .quran-icon,.dark .surah-num{background:#263b2e}
+.dark .target-presets button.selected{background:#3b3828;color:#e8d5a7}
+.dark .tasbih-complete{background:#203b2b;color:#c9e7cf}
+@media(max-width:600px){
+ .quran-page .page-heading h1{font-size:27px}
+ .quran-feature{padding:14px;gap:12px}
+ .quran-feature h3{font-size:18px}
+ .surah-list{grid-template-columns:1fr;gap:8px}
+ .surah{min-height:68px;padding:10px 12px}
+ .surah-info b{font-size:20px}
+ .ayahs{padding:17px 14px;font-size:24px;line-height:2.25}
+ .reader-title-card{padding:18px 12px}
+ .reader-title-card h2{font-size:28px}
+ .tasbih-progress{width:190px;height:190px}
+ .progress-inner strong{font-size:49px}
+ .current-dhikr{font-size:22px}
+}
