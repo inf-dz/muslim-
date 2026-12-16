@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const prayerNames={Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
 const DEFAULT_COORDS={lat:15.64453,lon:32.47773};
-let coords={...DEFAULT_COORDS},usingDefaultLocation=true,prayerTimes={},nextPrayerTimer=null,qibla=0;
+let coords={...DEFAULT_COORDS},usingDefaultLocation=true,prayerTimes={},nextPrayerTimer=null,qibla=0,calcMethod=Number(localStorage.getItem('prayerMethod')||4);
 const CACHE_KEY="rafiq-muslim-data-v2";
 const adhkar={
 morning:[["أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.","مرة واحدة"],["اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.","مرة واحدة"],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","100 مرة"],["قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.","3 مرات"]],
@@ -23,9 +23,9 @@ function saveApiCache(key,data){try{const old=JSON.parse(localStorage.getItem(CA
 function readApiCache(key,maxAge=7*864e5){try{const item=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')[key];return item&&Date.now()-item.savedAt<maxAge?item.data:null}catch(e){return null}}
 async function loadPrayer(){
  $('#prayerGrid').innerHTML='<div class="loading">يتم تحميل المواقيت…</div>';
- const cacheKey='prayer-'+coords.lat.toFixed(3)+'-'+coords.lon.toFixed(3)+'-'+new Date().toDateString();
+ const cacheKey='prayer-'+coords.lat.toFixed(3)+'-'+coords.lon.toFixed(3)+'-m'+calcMethod+'-'+new Date().toDateString();
  try{
- const j=await fetchJSON('https://api.aladhan.com/v1/timings?latitude='+encodeURIComponent(coords.lat)+'&longitude='+encodeURIComponent(coords.lon)+'&method=4');
+ const j=await fetchJSON('https://api.aladhan.com/v1/timings?latitude='+encodeURIComponent(coords.lat)+'&longitude='+encodeURIComponent(coords.lon)+'&method='+calcMethod);
  if(!j.data?.timings||!j.data?.date?.hijri)throw new Error('بيانات المواقيت غير مكتملة');
  saveApiCache(cacheKey,j.data);renderPrayer(j.data);
  }catch(e){const cached=readApiCache(cacheKey);if(cached){renderPrayer(cached);$('#prayerHint').textContent='تعذّر الاتصال؛ نعرض آخر مواقيت محفوظة.'}else{$('#prayerGrid').innerHTML='<div class="loading">تعذّر تحميل المواقيت. تحقق من الإنترنت أو حدّث الموقع.</div>';$('#nextCountdown').textContent='المواقيت غير متاحة حالياً';$('#homeNextCountdown').textContent='المواقيت غير متاحة حالياً'}}
@@ -44,7 +44,7 @@ function updateNext(){if(!prayerTimes.Fajr)return;const now=new Date(),keys=['Fa
 function useDefault(){coords={...DEFAULT_COORDS};usingDefaultLocation=true;loadPrayer();calcQibla()}
 function requestLocation(onSuccess){if(!navigator.geolocation){$('#locationName').textContent='الموقع غير مدعوم؛ أم درمان مستخدمة';return}navigator.geolocation.getCurrentPosition(p=>{coords={lat:p.coords.latitude,lon:p.coords.longitude};usingDefaultLocation=false;onSuccess()},()=>{$('#locationName').textContent='تعذّر تحديد الموقع؛ أم درمان مستخدمة';useDefault()}, {enableHighAccuracy:true,timeout:12000,maximumAge:300000})}
 $('#refreshPrayer').onclick=()=>requestLocation(()=>{loadPrayer();calcQibla()});
-$('#useDefaultLocation').onclick=useDefault;
+$('#useDefaultLocation').onclick=useDefault;\n$('#calcMethod').value=String(calcMethod);\n$('#calcMethod').addEventListener('change',()=>{calcMethod=Number($('#calcMethod').value);localStorage.setItem('prayerMethod',String(calcMethod));loadPrayer()});
 async function loadSurahs(){const cached=readApiCache('surahs',30*864e5);if(cached)renderSurahs(cached);try{const j=await fetchJSON('https://api.alquran.cloud/v1/surah');if(!Array.isArray(j.data))throw new Error('invalid surahs');saveApiCache('surahs',j.data);renderSurahs(j.data)}catch(e){if(!cached)$('#surahList').innerHTML='<p class="hint">تعذّر تحميل السور. اتصل بالإنترنت ثم أعد المحاولة.</p>'}}
 function renderSurahs(data){$('#surahList').innerHTML=data.map(s=>'<button class="surah" data-surah="'+s.number+'"><span class="surah-num">'+s.number+'</span><span><b>'+s.name+'</b><small>'+s.englishName+' · '+s.numberOfAyahs+' آية</small></span></button>').join('');$$('.surah').forEach(b=>b.onclick=()=>openSurah(Number(b.dataset.surah)))}
 $('#surahSearch').addEventListener('input',()=>{const term=$('#surahSearch').value.trim();$$('.surah').forEach(b=>b.hidden=!b.textContent.includes(term))});
